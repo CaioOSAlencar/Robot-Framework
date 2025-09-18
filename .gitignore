@@ -1,0 +1,208 @@
+############################################################################
+#                          ROBOT FRAMEWORK .GITIGNORE                     #
+############################################################################
+# Este arquivo define quais arquivos e pastas devem ser ignorados pelo Git
+# em um projeto Robot Framework com Python
+
+# ========================================================================
+#                         AMBIENTE VIRTUAL PYTHON                       
+# ========================================================================
+# Ambientes virtuais - nunca versionar
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# ========================================================================
+#                      RELATÓRIOS DO ROBOT FRAMEWORK                    
+# ========================================================================
+# Arquivos gerados automaticamente a cada execução dos testes
+output.xml          # Dados estruturados dos testes
+log.html           # Log detalhado da execução
+report.html        # Resumo executivo dos testes
+*.xml              # Outros arquivos XML gerados
+pabot_results/     # Resultados de execução paralela
+results/           # Pasta comum para resultados
+
+# ========================================================================
+#                           ARQUIVOS PYTHON                             
+# ========================================================================
+# Bytecode Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribuição / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# ========================================================================
+#                              IDEs E EDITORES                          
+# ========================================================================
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# PyCharm / IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# ========================================================================
+#                         SISTEMA OPERACIONAL                           
+# ========================================================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ========================================================================
+#                            LOGS E TEMPORÁRIOS                         
+# ========================================================================
+# Logs gerais
+*.log
+logs/
+temp/
+tmp/
+
+# Arquivos temporários
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*.cache
+
+# ========================================================================
+#                           ARQUIVOS DE CONFIGURAÇÃO                    
+# ========================================================================
+# Variáveis de ambiente sensíveis
+.env.local
+.env.production
+.env.test
+secrets.robot
+config.json
+
+# Certificados e chaves
+*.pem
+*.key
+*.crt
+*.p12
+
+# ========================================================================
+#                              DEPENDÊNCIAS                             
+# ========================================================================
+# Node.js (caso use ferramentas Node)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ========================================================================
+#                         ARQUIVOS DE TESTE ESPECÍFICOS                 
+# ========================================================================
+# Screenshots de falhas (se configurado)
+screenshots/
+failure_screenshots/
+
+# Dados de teste temporários
+test_data/temp/
+*_temp.robot
+debug_*.robot
+
+# ========================================================================
+#                              COVERAGE                                 
+# ========================================================================
+# Relatórios de cobertura
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+############################################################################
+#                               OBSERVAÇÕES                               #
+############################################################################
+# 
+# ARQUIVOS QUE DEVEM SER VERSIONADOS:
+# ✅ *.robot        - Arquivos de teste
+# ✅ requirements.txt - Dependências
+# ✅ README.md       - Documentação
+# ✅ .gitignore      - Este arquivo
+# 
+# ARQUIVOS QUE NÃO DEVEM SER VERSIONADOS:
+# ❌ Relatórios (log.html, report.html, output.xml)
+# ❌ Ambiente virtual (.venv/)
+# ❌ Arquivos IDE (.idea/, .vscode/)
+# ❌ Arquivos temporários
+# 
+############################################################################
