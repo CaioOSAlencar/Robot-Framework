@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.3.2 (Python 3.13.5 on win32)" generated="2025-09-18T14:05:25.218516" rpa="false" schemaversion="5">
+<suite id="s1" name="Reqres Api Tests" source="E:\programação\estagio\robot\reqres_api_tests.robot">
+<test id="s1-t1" name="GET Single User - Valid ID" line="121">
+<kw name="Create API Session">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2025-09-18T14:05:25.404020" level="INFO">${headers} = {'Content-Type': 'application/json', 'x-api-key': 'reqres-free-v1'}</msg>
+<var>${headers}</var>
+<arg>Content-Type=application/json</arg>
+<arg>x-api-key=reqres-free-v1</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.403751" elapsed="0.000305"/>
+</kw>
+<kw name="Create Session" owner="RequestsLibrary">
+<msg time="2025-09-18T14:05:25.404423" level="INFO">Creating Session using : alias=reqres, url=https://reqres.in, headers={'Content-Type': 'application/json', 'x-api-key': 'reqres-free-v1'},                     cookies={}, auth=None, timeout=None, proxies=None, verify=False,                     debug=0 </msg>
+<arg>reqres</arg>
+<arg>${BASE_URL}</arg>
+<arg>verify=False</arg>
+<arg>headers=${headers}</arg>
+<doc>Create Session: create a HTTP session to a server</doc>
+<status status="PASS" start="2025-09-18T14:05:25.404179" elapsed="0.000425"/>
+</kw>
+<doc>Create a session with the Reqres API base URL</doc>
+<status status="PASS" start="2025-09-18T14:05:25.403264" elapsed="0.001410"/>
+</kw>
+<kw name="GET On Session" owner="RequestsLibrary">
+<msg time="2025-09-18T14:05:25.757261" level="INFO">GET Request : url=https://reqres.in/api/users/2 
+ path_url=/api/users/2 
+ headers={'User-Agent': 'python-requests/2.32.5', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Type': 'application/json', 'x-api-key': 'reqres-free-v1'} 
+ body=None 
+ </msg>
+<msg time="2025-09-18T14:05:25.757413" level="INFO">GET Response : url=https://reqres.in/api/users/2 
+ status=200, reason=OK 
+ headers={'Date': 'Thu, 18 Sep 2025 18:05:23 GMT', 'Content-Type': 'application/json; charset=utf-8', 'Transfer-Encoding': 'chunked', 'Connection': 'keep-alive', 'Content-Encoding': 'gzip', 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept, Authorization, x-api-key', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Origin': 'http://localhost:5173', 'etag': 'W/"152-ApQgGHL6RKwaebFlrPCYPBO1xHg"', 'Nel': '{"report_to":"heroku-nel","response_headers":["Via"],"max_age":3600,"success_fraction":0.01,"failure_fraction":0.1}', 'Ratelimit-Limit': '100', 'Ratelimit-Policy': '100;w=60', 'Ratelimit-Remaining': '94', 'Ratelimit-Reset': '59', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Report-To': '{"group":"heroku-nel","endpoints":[{"url":"https://nel.heroku.com/reports?s=TBPZGObIJu0IXSg6slZzhoexXDPlmodJqk0MxbuF5Zc%3D\\u0026sid=c4c9725f-1ab0-44d8-820f-430df2718e11\\u0026ts=1758158431"}],"max_age":3600}', 'Reporting-Endpoints': 'heroku-nel="https://nel.heroku.com/reports?s=TBPZGObIJu0IXSg6slZzhoexXDPlmodJqk0MxbuF5Zc%3D&amp;sid=c4c9725f-1ab0-44d8-820f-430df2718e11&amp;ts=1758158431"', 'Vary': 'Origin, Accept-Encoding', 'Via': '1.1 heroku-router', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'X-Request-Id': 'afc22573-17b7-3528-4651-b4120b4f89d7', 'X-Xss-Protection': '1; mode=block', 'Age': '4131', 'Cache-Control': 'max-age=14400', 'cf-cache-status': 'HIT', 'Server': 'cloudflare', 'CF-RAY': '9812c56dbe8550ef-GIG', 'server-timing': 'cfL4;desc="?proto=TCP&amp;rtt=71110&amp;min_rtt=71011&amp;rtt_var=26827&amp;sent=4&amp;recv=6&amp;lost=0&amp;retrans=0&amp;sent_bytes=2831&amp;recv_bytes=829&amp;delivery_rate=40666&amp;cwnd=251&amp;unsent_bytes=0&amp;cid=590d6edd349efe24&amp;ts=109&amp;x=0"'} 
+ body={"data":{"id":2,"email":"janet.weaver@reqres.in","first_name":"Janet","last_name":"Weaver","avatar":"https://reqres.in/img/faces/2-image.jpg"},"support":{"url":"https://contentcaddy.io?utm_source=reqres&amp;utm_medium=json&amp;utm_campaign=referral","text":"Tired of writing endless social media content? Let Content Caddy generate it for you."}} 
+ </msg>
+<msg time="2025-09-18T14:05:25.757509" level="INFO">E:\programação\estagio\robot\.venv\Lib\site-packages\urllib3\connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'reqres.in'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+  warnings.warn(</msg>
+<msg time="2025-09-18T14:05:25.757999" level="INFO">${response} = &lt;Response [200]&gt;</msg>
+<var>${response}</var>
+<arg>reqres</arg>
+<arg>url=/api/users/2</arg>
+<doc>Sends a GET request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.404846" elapsed="0.353198"/>
+</kw>
+<kw name="Validate Response Structure">
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2025-09-18T14:05:25.759120" level="INFO">Argument types are:
+&lt;class 'int'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${response.status_code}</arg>
+<arg>${expected_status}</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.758631" elapsed="0.000545"/>
+</kw>
+<kw name="Should Not Be Empty" owner="BuiltIn">
+<msg time="2025-09-18T14:05:25.759636" level="INFO">Length is 2.</msg>
+<arg>${response.json()}</arg>
+<doc>Verifies that the given item is not empty.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.759269" elapsed="0.000411"/>
+</kw>
+<arg>${response}</arg>
+<arg>200</arg>
+<doc>Common validation for response structure</doc>
+<status status="PASS" start="2025-09-18T14:05:25.758329" elapsed="0.001420"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2025-09-18T14:05:25.760324" level="INFO">${json_response} = {'data': {'id': 2, 'email': 'janet.weaver@reqres.in', 'first_name': 'Janet', 'last_name': 'Weaver', 'avatar': 'https://reqres.in/img/faces/2-image.jpg'}, 'support': {'url': 'https://contentcaddy.io?ut...</msg>
+<var>${json_response}</var>
+<arg>${response.json()}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.759924" elapsed="0.000429"/>
+</kw>
+<kw name="Dictionary Should Contain Key" owner="Collections">
+<arg>${json_response}</arg>
+<arg>data</arg>
+<doc>Fails if ``key`` is not found from ``dictionary``.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.760564" elapsed="0.000139"/>
+</kw>
+<kw name="Get From Dictionary" owner="Collections">
+<msg time="2025-09-18T14:05:25.761037" level="INFO">${user_data} = {'id': 2, 'email': 'janet.weaver@reqres.in', 'first_name': 'Janet', 'last_name': 'Weaver', 'avatar': 'https://reqres.in/img/faces/2-image.jpg'}</msg>
+<var>${user_data}</var>
+<arg>${json_response}</arg>
+<arg>data</arg>
+<doc>Returns a value from the given ``dictionary`` based on the given ``key``.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.760870" elapsed="0.000193"/>
+</kw>
+<kw name="Dictionary Should Contain Key" owner="Collections">
+<arg>${user_data}</arg>
+<arg>id</arg>
+<doc>Fails if ``key`` is not found from ``dictionary``.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.761272" elapsed="0.000143"/>
+</kw>
+<kw name="Dictionary Should Contain Key" owner="Collections">
+<arg>${user_data}</arg>
+<arg>email</arg>
+<doc>Fails if ``key`` is not found from ``dictionary``.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.761564" elapsed="0.000123"/>
+</kw>
+<kw name="Dictionary Should Contain Key" owner="Collections">
+<arg>${user_data}</arg>
+<arg>first_name</arg>
+<doc>Fails if ``key`` is not found from ``dictionary``.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.761845" elapsed="0.000116"/>
+</kw>
+<kw name="Dictionary Should Contain Key" owner="Collections">
+<arg>${user_data}</arg>
+<arg>last_name</arg>
+<doc>Fails if ``key`` is not found from ``dictionary``.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.762216" elapsed="0.000133"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2025-09-18T14:05:25.763641" level="INFO">User Data: {'id': 2, 'email': 'janet.weaver@reqres.in', 'first_name': 'Janet', 'last_name': 'Weaver', 'avatar': 'https://reqres.in/img/faces/2-image.jpg'}</msg>
+<arg>User Data: ${user_data}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2025-09-18T14:05:25.763492" elapsed="0.000193"/>
+</kw>
+<doc>Test GET request for a specific user</doc>
+<tag>GET</tag>
+<tag>NoAuth</tag>
+<tag>SingleUser</tag>
+<status status="PASS" start="2025-09-18T14:05:25.402621" elapsed="0.361243"/>
+</test>
+<doc>Reqres API Testing Suite - Complete CRUD operations with authentication
+Testing API endpoints following Robot Framework best practices</doc>
+<status status="PASS" start="2025-09-18T14:05:25.220213" elapsed="0.544277"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="1" fail="0" skip="0">GET</stat>
+<stat pass="1" fail="0" skip="0">NoAuth</stat>
+<stat pass="1" fail="0" skip="0">SingleUser</stat>
+</tag>
+<suite>
+<stat name="Reqres Api Tests" id="s1" pass="1" fail="0" skip="0">Reqres Api Tests</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
