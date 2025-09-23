@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta content="Robot Framework 7.3.2 (Python 3.13.5 on win32)" name="Generator">
+<meta content="Robot Framework 7.0.1 (Python 3.13.5 on win32)" name="Generator">
 <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKcAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAAqAAAAAAAAAAAAAAAAAAAALIAAAD/AAAA4AAAANwAAADcAAAA3AAAANwAAADcAAAA3AAAANwAAADcAAAA4AAAAP8AAACxAAAAAAAAAKYAAAD/AAAAuwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC/AAAA/wAAAKkAAAD6AAAAzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAN8AAAD/AAAA+gAAAMMAAAAAAAAAAgAAAGsAAABrAAAAawAAAGsAAABrAAAAawAAAGsAAABrAAAADAAAAAAAAADaAAAA/wAAAPoAAADDAAAAAAAAAIsAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAANEAAAAAAAAA2gAAAP8AAAD6AAAAwwAAAAAAAAAAAAAAMgAAADIAAAAyAAAAMgAAADIAAAAyAAAAMgAAADIAAAAFAAAAAAAAANoAAAD/AAAA+gAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADaAAAA/wAAAPoAAADDAAAAAAAAADwAAAB8AAAAAAAAAGAAAABcAAAAAAAAAH8AAABKAAAAAAAAAAAAAAAAAAAA2gAAAP8AAAD6AAAAwwAAAAAAAADCAAAA/wAAACkAAADqAAAA4QAAAAAAAAD7AAAA/wAAALAAAAAGAAAAAAAAANoAAAD/AAAA+gAAAMMAAAAAAAAAIwAAAP4AAAD/AAAA/wAAAGAAAAAAAAAAAAAAAMkAAAD/AAAAigAAAAAAAADaAAAA/wAAAPoAAADDAAAAAAAAAAAAAAAIAAAAcAAAABkAAAAAAAAAAAAAAAAAAAAAAAAAEgAAAAAAAAAAAAAA2gAAAP8AAAD7AAAAywAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAN4AAAD/AAAAqwAAAP8AAACvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALIAAAD/AAAAsgAAAAAAAAC5AAAA/wAAAMoAAADAAAAAwAAAAMAAAADAAAAAwAAAAMAAAADAAAAAwAAAAMkAAAD/AAAAvAAAAAAAAAAAAAAAAAAAAKwAAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAArQAAAAAAAAAAwAMAAIABAAAf+AAAP/wAAD/8AAAgBAAAP/wAAD/8AAA//AAAJIwAADHEAAA//AAAP/wAAB/4AACAAQAAwAMAAA==">
 <style media="all">
 :root {
@@ -1068,48 +1068,58 @@ window.stats = (function () {
             });
     }
     function calculatePercents(total, passed, failed, skipped) {
-        if (total == 0)
+        if (total == 0) {
             return [0.0, 0.0, 0.0];
+        }
         var pass = 100.0 * passed / total;
         var skip = 100.0 * skipped / total;
         var fail = 100.0 * failed / total;
         if (pass > 0 && pass < 0.1)
-            pass = 0.1;
+            pass = 0.1
         if (fail > 0 && fail < 0.1)
-            fail = 0.1;
+            fail = 0.1
         if (skip > 0 && skip < 0.1)
-            skip = 0.1;
+            skip = 0.1
         if (pass > 99.95 && pass < 100)
-            pass = 99.9;
+            pass = 99.9
         if (fail > 99.95 && fail < 100)
-            fail = 99.9;
+            fail = 99.9
         if (skip > 99.95 && skip < 100)
-            skip = 99.9;
-        return [round1(pass), round1(skip), round1(fail)];
+            skip = 99.9
+        return [Math.round(pass*10)/10, Math.round(skip*10)/10, Math.round(fail*10)/10];
     }
     function calculateWidths(num1, num2, num3) {
         if (num1 + num2 + num3 === 0)
             return [0.0, 0.0, 0.0];
         // Make small percentages better visible
         if (num1 > 0 && num1 < 1)
-            num1 = 1.0;
+            num1 = 1
         if (num2 > 0 && num2 < 1)
-            num2 = 1.0;
+            num2 = 1
         if (num3 > 0 && num3 < 1)
-            num3 = 1.0;
+            num3 = 1
         // Handle situation where some are rounded up
         while (num1 + num2 + num3 > 100) {
-            if (num1 >= num2 && num1 >= num3)
-                num1 = round1(num1 - 0.1);
-            else if (num2 >= num1 && num2 >= num3)
-                num2 = round1(num2 - 0.1);
-            else
-                num3 = round1(num3 - 0.1);
+            if (num1 > num2 && num1 > num3)
+                num1 -= 0.1;
+            else if (num2 > num1 && num2 > num3)
+                num2 -= 0.1;
+            else if (num3 > num1 && num3 > num2)
+                num3 -= 0.1;
+            else if (num1 > num3 && num1 == num2) {
+                num1 -= 0.1;
+                num2 -= 0.1;
+            }
+            else if (num1 > num2 && num1 == num3) {
+                num1 -= 0.1;
+                num3 -= 0.1;
+            }
+            else if (num2 > num1 && num2 == num3) {
+                num2 -= 0.1;
+                num3 -= 0.1;
+            }
         }
-        return [num1, num2, num3];
-    }
-    function round1(num) {
-        return Math.round(num*10) / 10;
+        return [Math.ceil(num1*10)/10, Math.ceil(num2*10)/10, Math.ceil(num3*10)/10];
     }
     return {
         Statistics: Statistics
@@ -1328,7 +1338,7 @@ window.testdata = function () {
     var STATUSES = ['FAIL', 'PASS', 'SKIP', 'NOT RUN'];
     var KEYWORD_TYPES = ['KEYWORD', 'SETUP', 'TEARDOWN', 'FOR', 'ITERATION', 'IF',
                          'ELSE IF', 'ELSE', 'RETURN', 'VAR', 'TRY', 'EXCEPT', 'FINALLY',
-                         'WHILE', 'GROUP', 'CONTINUE', 'BREAK', 'ERROR'];
+                         'WHILE', 'CONTINUE', 'BREAK', 'ERROR'];
     function addElement(elem) {
         if (!elem.id)
             elem.id = uniqueId();
@@ -1887,22 +1897,22 @@ storage = function () {
 window.output = {};
 </script>
 <script type="text/javascript">
-window.output["suite"] = [1,2,3,4,[],[1,0,544],[],[[5,0,6,[7,8,9],[1,183,361],[]]],[],[1,1,0,0]];
+window.output["suite"] = [1,2,3,4,[],[1,0,22817],[],[[5,0,6,[7,8,9],[1,247,420],[]],[10,0,11,[7,8,12],[1,668,371],[]],[13,0,14,[15,7,8],[1,1039,421],[]],[16,0,17,[18,8,19],[1,1463,817],[]],[20,0,21,[8,22,23],[1,2282,783],[]],[24,0,25,[8,26,23],[1,3066,773],[]],[27,0,28,[29,30,8],[1,3840,597],[]],[31,0,32,[33,34,19],[1,4438,582],[]],[35,0,36,[33,15,34,19],[1,5022,544],[]],[37,0,38,[33,19,39],[1,5567,597],[]],[40,0,41,[33,15,19,39],[1,6165,597],[]],[42,0,43,[7,8,44],[1,6763,417],[]],[45,0,46,[7,8,47],[1,7181,414],[]],[48,0,49,[33,50,51],[1,7596,908],[]],[52,0,53,[7,54,55],[1,8506,423],[]],[56,0,57,[58,54,59],[1,8930,876],[]],[60,0,61,[62,7,63],[1,9807,2885],[]],[64,0,65,[62,15,7,66],[1,12694,3962],[]],[67,0,68,[69,62,19],[1,16658,1467],[]],[70,0,71,[72,73,15,19],[1,18127,601],[]],[74,0,75,[72,76,19],[1,18728,562],[]],[77,0,78,[72,19,79],[1,19293,557],[]],[80,0,81,[72,15,7,82],[1,19851,782],[]],[83,0,84,[85,86,87],[1,20635,380],[]],[88,0,89,[85,90,87],[1,21017,610],[]],[91,0,92,[85,93,87],[1,21628,414],[]],[94,0,95,[15,96,97],[1,22043,365],[]],[98,0,99,[15,96,100],[1,22409,407],[]]],[],[28,28,0,0]];
 </script>
 <script type="text/javascript">
 window.output["strings"] = [];
 </script>
 <script type="text/javascript">
-window.output["strings"] = window.output["strings"].concat(["*","*Reqres Api Tests","*E:\\programação\\estagio\\robot\\reqres_api_tests.robot","*reqres_api_tests.robot","*<p>Reqres API Testing Suite - Complete CRUD operations with authentication Testing API endpoints following Robot Framework best practices\x3c/p>","*GET Single User - Valid ID","*<p>Test GET request for a specific user\x3c/p>","*GET","*NoAuth","*SingleUser"]);
+window.output["strings"] = window.output["strings"].concat(["*","*Reqres Api Tests","*E:\\programação\\estagio\\robot\\reqres_api_tests.robot","*reqres_api_tests.robot","*<p>Reqres API Testing Suite - Complete CRUD operations with authentication Testing API endpoints following Robot Framework best practices\x3c/p>","*GET Users List - No Authentication Required","*<p>Test GET request to retrieve users list\x3c/p>","*GET","*NoAuth","*Users","*GET Single User - Valid ID","*<p>Test GET request for a specific user\x3c/p>","*SingleUser","*GET Single User - Invalid ID (404)","*<p>Test GET request for non-existent user\x3c/p>","*ErrorHandling","*POST Create User","*<p>Test POST request to create a new user\x3c/p>","*CreateUser","*POST","*PUT Update User","*<p>Test PUT request to update an existing user\x3c/p>","*PUT","*UpdateUser","*PATCH Update User Partially","*<p>Test PATCH request to partially update user\x3c/p>","*PATCH","*DELETE User","*<p>Test DELETE request to remove a user\x3c/p>","*DELETE","*DeleteUser","*POST Login - Get Authentication Token","*<p>Test login endpoint and retrieve authentication token\x3c/p>","*Auth","*Login","*POST Login - Invalid Credentials","*<p>Test login with invalid credentials\x3c/p>","*POST Register User - Successful","*<p>Test user registration with valid data\x3c/p>","*Register","*POST Register User - Missing Password","*<p>Test user registration with missing password\x3c/p>","*GET Resources List","*<p>Test GET request to retrieve resources\x3c/p>","*Resources","*GET Single Resource","*<p>Test GET request for a specific resource\x3c/p>","*SingleResource","*Authentication Flow Test","*<p>Complete flow: Login, get token, use token (simulated)\x3c/p>","*Flow","*Integration","*Performance Test - Response Time Validation","*<p>Test API response time is within acceptable limits\x3c/p>","*Performance","*ResponseTime","*Load Test - Multiple Concurrent Requests","*<p>Simulate multiple requests to test API load handling\x3c/p>","*Load","*Stress","*Data-Driven Test - Valid User IDs","*<p>Test multiple valid user IDs using test template\x3c/p>","*DataDriven","*ValidIDs","*Data-Driven Test - Invalid User IDs","*<p>Test multiple invalid user IDs expecting 404 errors\x3c/p>","*InvalidIDs","*Data-Driven Test - Create Multiple Users","*<p>Create multiple users with different data\x3c/p>","*CreateUsers","*Edge Case - Empty Request Body","*<p>Test POST request with empty body\x3c/p>","*EdgeCase","*EmptyBody","*Edge Case - Large Request Body","*<p>Test POST request with large data payload\x3c/p>","*LargePayload","*Edge Case - Special Characters in Data","*<p>Test handling of special characters in request data\x3c/p>","*SpecialChars","*Edge Case - Very Long URL Path","*<p>Test API behavior with extremely long URL path\x3c/p>","*LongURL","*Advanced Validation - Complete User Structure","*<p>Comprehensive validation of user data structure and types\x3c/p>","*Advanced","*UserStructure","*Validation","*Advanced Validation - Timestamp Formats","*<p>Validate timestamp formats in API responses\x3c/p>","*Timestamps","*Advanced Validation - Response Headers","*<p>Validate important HTTP response headers\x3c/p>","*Headers","*Security Test - SQL Injection Attempt","*<p>Test API resilience against SQL injection\x3c/p>","*Security","*SQLInjection","*Security Test - XSS Attempt","*<p>Test API handling of XSS payloads\x3c/p>","*XSS"]);
 </script>
 <script type="text/javascript">
-window.output["stats"] = [[{"elapsed":"00:00:00","fail":0,"label":"All Tests","pass":1,"skip":0}],[{"elapsed":"00:00:00","fail":0,"label":"GET","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"NoAuth","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"SingleUser","pass":1,"skip":0}],[{"elapsed":"00:00:01","fail":0,"id":"s1","label":"Reqres Api Tests","name":"Reqres Api Tests","pass":1,"skip":0}]];
+window.output["stats"] = [[{"elapsed":"00:00:23","fail":0,"label":"All Tests","pass":28,"skip":0}],[{"elapsed":"00:00:01","fail":0,"label":"Advanced","pass":3,"skip":0},{"elapsed":"00:00:03","fail":0,"label":"Auth","pass":5,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"CreateUser","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"CreateUsers","pass":1,"skip":0},{"elapsed":"00:00:08","fail":0,"label":"DataDriven","pass":3,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"DELETE","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"DeleteUser","pass":1,"skip":0},{"elapsed":"00:00:03","fail":0,"label":"EdgeCase","pass":4,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"EmptyBody","pass":1,"skip":0},{"elapsed":"00:00:08","fail":0,"label":"ErrorHandling","pass":8,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Flow","pass":1,"skip":0},{"elapsed":"00:00:10","fail":0,"label":"GET","pass":9,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"Headers","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Integration","pass":1,"skip":0},{"elapsed":"00:00:04","fail":0,"label":"InvalidIDs","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"LargePayload","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Load","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Login","pass":2,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"LongURL","pass":1,"skip":0},{"elapsed":"00:00:05","fail":0,"label":"NoAuth","pass":9,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"PATCH","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Performance","pass":2,"skip":0},{"elapsed":"00:00:06","fail":0,"label":"POST","pass":9,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"PUT","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Register","pass":2,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"Resources","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"ResponseTime","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Security","pass":2,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"SingleResource","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"SingleUser","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"SpecialChars","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"SQLInjection","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Stress","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Timestamps","pass":1,"skip":0},{"elapsed":"00:00:02","fail":0,"label":"UpdateUser","pass":2,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"Users","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"UserStructure","pass":1,"skip":0},{"elapsed":"00:00:01","fail":0,"label":"Validation","pass":3,"skip":0},{"elapsed":"00:00:03","fail":0,"label":"ValidIDs","pass":1,"skip":0},{"elapsed":"00:00:00","fail":0,"label":"XSS","pass":1,"skip":0}],[{"elapsed":"00:00:23","fail":0,"id":"s1","label":"Reqres Api Tests","name":"Reqres Api Tests","pass":28,"skip":0}]];
 </script>
 <script type="text/javascript">
-window.output["baseMillis"] = 1758218725220;
+window.output["baseMillis"] = 1758650164782;
 </script>
 <script type="text/javascript">
-window.output["generated"] = 552;
+window.output["generated"] = 22869;
 </script>
 <script type="text/javascript">
 window.output["expand_keywords"] = null;
@@ -2354,7 +2364,7 @@ function hideHiddenDetailsColumns(elem) {
 
 <script type="text/x-jquery-tmpl" id="tagStatisticsRowTemplate">
   <tr onclick="tagDetailSelected('${label}')" class="row-${$item.index}">
-    <td class="stats-col-name" title="${doc}">
+    <td class="stats-col-name" title="{{html doc}}">
       <div class="stat-name">
         <a href="#tags?${label}">{{html label}}</a>
         {{if info}}(${info}){{/if}}
