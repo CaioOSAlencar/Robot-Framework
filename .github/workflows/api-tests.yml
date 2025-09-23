@@ -1,0 +1,55 @@
+name: API Tests with Robot Framework
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * *'  # Execução diária às 6h UTC
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, '3.10']
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run CI Tests (Smoke)
+      run: |
+        robot --include CI --outputdir results/ci ci_tests.robot
+    
+    - name: Run Main API Tests
+      run: |
+        robot --outputdir results/main reqres_api_tests.robot
+    
+    - name: Run Configuration Tests
+      run: |
+        robot --outputdir results/config config_tests.robot
+    
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: robot-results-${{ matrix.python-version }}
+        path: results/
+    
+    - name: Publish Test Report
+      uses: mikepenz/action-junit-report@v4
+      if: always()
+      with:
+        report_paths: 'results/**/output.xml'
+        check_name: 'Robot Framework Tests (${{ matrix.python-version }})'

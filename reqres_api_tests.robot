@@ -33,6 +33,9 @@ Documentation    Reqres API Testing Suite - Complete CRUD operations with authen
 Library          RequestsLibrary    # Biblioteca principal para requisições HTTP
 Library          Collections        # Para manipulação de dicionários e listas
 Library          JSONLibrary        # Para validação e manipulação de JSON
+Library          DateTime           # Para validações de timestamp e data
+Library          String             # Para validações de string e regex
+Library          OperatingSystem    # Para operações de sistema e arquivos
 
 *** Variables ***
 ############################################################################
@@ -42,6 +45,15 @@ Library          JSONLibrary        # Para validação e manipulação de JSON
 ${BASE_URL}          https://reqres.in                # URL base da API Reqres
 ${LOGIN_EMAIL}       eve.holt@reqres.in               # Email para testes de login
 ${LOGIN_PASSWORD}    cityslicka                       # Senha para testes de login
+
+# Configurações de Performance
+${MAX_RESPONSE_TIME}    3000                           # Tempo máximo de resposta em ms
+${TIMEOUT}              10                             # Timeout para requisições
+
+# Dados para testes Data-Driven
+@{VALID_USER_IDS}       1    2    3    4    5    6
+@{INVALID_USER_IDS}     0    -1    999    abc    @#$
+@{TEST_USERS}           morpheus    neo    trinity    agent_smith
 
 *** Keywords ***
 ############################################################################
@@ -83,6 +95,71 @@ Validate Response Structure
     Should Be Equal As Strings    ${response.status_code}    ${expected_status}
     # Verificar se a resposta não está vazia
     Should Not Be Empty    ${response.json()}
+
+Validate Response Time
+    [Documentation]    Validate API response time is within acceptable limits
+    [Arguments]       ${response}
+    # Validar tempo de resposta (em milissegundos)
+    Should Be True    ${response.elapsed.total_seconds() * 1000} < ${MAX_RESPONSE_TIME}
+    Log    Response time: ${response.elapsed.total_seconds() * 1000}ms
+
+Validate Email Format
+    [Documentation]    Validate email format using regex
+    [Arguments]       ${email}
+    Should Match Regexp    ${email}    ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
+
+Validate Timestamp Format
+    [Documentation]    Validate ISO timestamp format
+    [Arguments]       ${timestamp}
+    # Validar formato ISO 8601 (ex: 2023-01-01T12:00:00.000Z)
+    Should Match Regexp    ${timestamp}    ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$
+
+Generate Random User Data
+    [Documentation]    Generate random user data for testing
+    ${timestamp}=     Get Current Date    result_format=%Y%m%d_%H%M%S
+    ${random_name}=   Set Variable    user_${timestamp}
+    ${random_job}=    Set Variable    job_${timestamp}
+    ${user_data}=     Create Dictionary    name=${random_name}    job=${random_job}
+    RETURN            ${user_data}
+
+Validate User Data Structure
+    [Documentation]    Comprehensive validation of user data structure
+    [Arguments]       ${user_data}
+    Dictionary Should Contain Key    ${user_data}    id
+    Dictionary Should Contain Key    ${user_data}    email
+    Dictionary Should Contain Key    ${user_data}    first_name
+    Dictionary Should Contain Key    ${user_data}    last_name
+    Dictionary Should Contain Key    ${user_data}    avatar
+    # Validar tipos de dados
+    Should Be True    isinstance($user_data['id'], int)
+    Validate Email Format    ${user_data}[email]
+    Should Not Be Empty    ${user_data}[first_name]
+    Should Not Be Empty    ${user_data}[last_name]
+    Should Match Regexp    ${user_data}[avatar]    ^https?://.*\.(jpg|jpeg|png|gif)$
+
+# ===================== KEYWORDS PARA TEMPLATES E STRINGS =====================
+Generate Large String
+    [Arguments]    ${length}
+    ${result}=    Evaluate    'x' * int(${length})
+    RETURN    ${result}
+
+Get User By ID Template
+    [Documentation]    Template for testing valid user IDs
+    [Arguments]       ${user_id}
+    Create API Session
+    ${response}=      GET On Session    reqres    url=/api/users/${user_id}
+    Validate Response Structure    ${response}    200
+    ${user_data}=     Get From Dictionary    ${response.json()}    data
+    Should Be Equal As Strings    ${user_data}[id]    ${user_id}
+    Log    Successfully retrieved user ID: ${user_id}
+
+Get Invalid User By ID Template
+    [Documentation]    Template for testing invalid user IDs
+    [Arguments]       ${invalid_id}
+    Create API Session
+    ${response}=      GET On Session    reqres    url=/api/users/${invalid_id}    expected_status=404
+    Should Be Equal As Strings    ${response.status_code}    404
+    Log    Correctly handled invalid user ID: ${invalid_id}
 
 *** Test Cases ***
 ############################################################################
@@ -352,6 +429,177 @@ Authentication Flow Test
     Should Be Equal As Strings    ${response.status_code}    200
     
     Log    Successfully used authentication token in request
+
+# ========================================================================
+#                      TESTES DE PERFORMANCE                            
+# ========================================================================
+
+Performance Test - Response Time Validation
+    [Documentation]    Test API response time is within acceptable limits
+    [Tags]            Performance    GET    ResponseTime
+    Create API Session
+    ${response}=      GET On Session    reqres    url=/api/users
+    Validate Response Structure    ${response}    200
+    Validate Response Time    ${response}
+    Log    Performance test passed - Response time within limits
+
+Load Test - Multiple Concurrent Requests
+    [Documentation]    Simulate multiple requests to test API load handling
+    [Tags]            Performance    Load    Stress
+    Create API Session
+    FOR    ${i}    IN RANGE    5
+        ${response}=    GET On Session    reqres    url=/api/users/${i+1}
+        Should Be Equal As Strings    ${response.status_code}    200
+        Validate Response Time    ${response}
+    END
+    Log    Load test completed - API handled multiple requests successfully
+
+# ========================================================================
+#                       TESTES DATA-DRIVEN                              
+# ========================================================================
+
+
+# ===================== DATA-DRIVEN TESTES CORRIGIDOS =====================
+Data-Driven Test - Valid User IDs
+    [Documentation]    Test multiple valid user IDs using test template
+    [Tags]            DataDriven    GET    ValidIDs
+    [Template]    Get User By ID Template
+    1
+    2
+    3
+    4
+    5
+    6
+
+Data-Driven Test - Invalid User IDs
+    [Documentation]    Test multiple invalid user IDs expecting 404 errors
+    [Tags]            DataDriven    GET    InvalidIDs    ErrorHandling
+    [Template]    Get Invalid User By ID Template
+    0
+    -1
+    999
+    abc
+    @#$
+
+Data-Driven Test - Create Multiple Users
+    [Documentation]    Create multiple users with different data
+    [Tags]            DataDriven    POST    CreateUsers
+    Create API Session
+    FOR    ${username}    IN    @{TEST_USERS}
+        ${user_data}=    Create Dictionary    name=${username}    job=tester
+        ${response}=     POST On Session    reqres    url=/api/users    json=${user_data}
+        Validate Response Structure    ${response}    201
+        Should Be Equal As Strings    ${response.json()}[name]    ${username}
+        Log    Created user: ${username}
+    END
+
+# ========================================================================
+#                        TESTES DE EDGE CASES                           
+# ========================================================================
+
+Edge Case - Empty Request Body
+    [Documentation]    Test POST request with empty body
+    [Tags]            EdgeCase    POST    EmptyBody    ErrorHandling
+    Create API Session
+    ${empty_data}=    Create Dictionary
+    ${response}=      POST On Session    reqres    url=/api/users    json=${empty_data}
+    # API aceita body vazio e retorna 201
+    Should Be Equal As Strings    ${response.status_code}    201
+
+
+Edge Case - Large Request Body
+    [Documentation]    Test POST request with large data payload
+    [Tags]            EdgeCase    POST    LargePayload
+    Create API Session
+    ${large_string}=    Generate Large String    1000
+    ${large_data}=    Create Dictionary    name=${large_string}    job=${large_string}
+    ${response}=      POST On Session    reqres    url=/api/users    json=${large_data}
+    Should Be Equal As Strings    ${response.status_code}    201
+
+Edge Case - Special Characters in Data
+    [Documentation]    Test handling of special characters in request data
+    [Tags]            EdgeCase    POST    SpecialChars
+    Create API Session
+    ${special_data}=  Create Dictionary    name=João@#$%    job=测试员
+    ${response}=      POST On Session    reqres    url=/api/users    json=${special_data}
+    Should Be Equal As Strings    ${response.status_code}    201
+    Should Be Equal As Strings    ${response.json()}[name]    João@#$%
+
+
+Edge Case - Very Long URL Path
+    [Documentation]    Test API behavior with extremely long URL path
+    [Tags]            EdgeCase    GET    LongURL    ErrorHandling
+    Create API Session
+    ${long_path}=     Generate Large String    100
+    ${response}=      GET On Session    reqres    url=/api/users/${long_path}    expected_status=404
+    Should Be Equal As Strings    ${response.status_code}    404
+
+# ========================================================================
+#                     TESTES DE VALIDAÇÃO AVANÇADA                      
+# ========================================================================
+
+Advanced Validation - Complete User Structure
+    [Documentation]    Comprehensive validation of user data structure and types
+    [Tags]            Validation    Advanced    UserStructure
+    Create API Session
+    ${response}=      GET On Session    reqres    url=/api/users/1
+    Validate Response Structure    ${response}    200
+    ${user_data}=     Get From Dictionary    ${response.json()}    data
+    Validate User Data Structure    ${user_data}
+    Log    Advanced user structure validation passed
+
+
+Advanced Validation - Timestamp Formats
+    [Documentation]    Validate timestamp formats in API responses
+    [Tags]            Validation    Advanced    Timestamps
+    Create API Session
+    ${user_data}=     Generate Random User Data
+    ${response}=      POST On Session    reqres    url=/api/users    json=${user_data}
+    Validate Response Structure    ${response}    201
+    ${created_at}=    Get From Dictionary    ${response.json()}    createdAt
+    Validate Timestamp Format    ${created_at}
+    Log    Timestamp validation passed: ${created_at}
+
+
+Advanced Validation - Response Headers
+    [Documentation]    Validate important HTTP response headers
+    [Tags]            Validation    Advanced    Headers
+    Create API Session
+    ${response}=      GET On Session    reqres    url=/api/users
+    Validate Response Structure    ${response}    200
+    # Validar headers importantes
+    Dictionary Should Contain Key    ${response.headers}    Content-Type
+    Should Contain    ${response.headers}[Content-Type]    application/json
+    Run Keyword If    'Content-Length' in ${response.headers}    Should Be True    int($response.headers['Content-Length']) > 0
+    Log    Response headers validation passed
+
+# ========================================================================
+#                       TESTES DE SEGURANÇA                             
+# ========================================================================
+
+
+Security Test - SQL Injection Attempt
+    [Documentation]    Test API resilience against SQL injection
+    [Tags]            Security    SQLInjection    ErrorHandling
+    Create API Session
+    ${malicious_data}=    Create Dictionary    name='; DROP TABLE users; --    job=hacker
+    ${response}=          POST On Session    reqres    url=/api/users    json=${malicious_data}    expected_status=any
+    # API pode retornar 201 (Created) ou 403 (Forbidden)
+    ${status_str}=    Convert To String    ${response.status_code}
+    Should Contain    201 403    ${status_str}
+    Run Keyword If    '${status_str}' == '201'    Should Be Equal As Strings    ${response.json()}[name]    '; DROP TABLE users; --
+
+
+Security Test - XSS Attempt
+    [Documentation]    Test API handling of XSS payloads
+    [Tags]            Security    XSS    ErrorHandling
+    Create API Session
+    ${xss_payload}=   Create Dictionary    name=<script>alert('xss')</script>    job=<img src=x onerror=alert(1)>
+    ${response}=      POST On Session    reqres    url=/api/users    json=${xss_payload}    expected_status=any
+    # API pode retornar 201 (Created) ou 403 (Forbidden)
+    ${status_str}=    Convert To String    ${response.status_code}
+    Should Contain    201 403    ${status_str}
+    Run Keyword If    '${status_str}' == '201'    Should Be Equal As Strings    ${response.json()}[name]    <script>alert('xss')</script>
 
 ############################################################################
 #                               FIM DO ARQUIVO                            #
